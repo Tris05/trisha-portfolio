@@ -62,7 +62,7 @@ export default function ExperienceRail({ entries }: { entries: Experience[] }) {
       </div>
     </div>
     <div ref={rail} tabIndex={0} aria-label="Scroll through experiences" className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-color:#8a4c74_transparent] [scrollbar-width:thin] focus-visible:outline focus-visible:outline-[#ffb0e0] md:gap-8">
-      {entries.map((item, index) => <article key={item.id} className="relative flex h-[min(76svh,720px)] w-[min(86vw,1100px)] shrink-0 snap-center flex-col overflow-hidden rounded-[32px] border-2 border-[#F6DCEB]/65 bg-[#13010D] p-5 shadow-[0_24px_70px_#0008] sm:rounded-[44px] sm:p-7 md:rounded-[56px] md:p-9">
+      {entries.map((item, index) => <article key={item.id} className="relative flex h-auto min-h-[min(76svh,720px)] w-[min(86vw,1100px)] shrink-0 snap-center flex-col rounded-[32px] border-2 border-[#F6DCEB]/65 bg-[#13010D] p-5 shadow-[0_24px_70px_#0008] sm:rounded-[44px] sm:p-7 md:h-[min(76svh,720px)] md:overflow-hidden md:rounded-[56px] md:p-9">
         <header className="flex items-start gap-4 border-b border-white/15 pb-4 sm:items-center sm:pb-6">
           <span className="hero-heading text-5xl font-black leading-none sm:text-7xl">{String(index + 1).padStart(2, "0")}</span>
           <h3 className="min-w-0 flex-1 text-2xl font-medium leading-tight sm:text-4xl md:text-5xl">{item.title}</h3>
@@ -73,7 +73,7 @@ export default function ExperienceRail({ entries }: { entries: Experience[] }) {
             <p className="whitespace-pre-wrap text-base font-normal leading-relaxed text-white/80 sm:text-lg md:text-xl">{item.body}</p>
             <span className="mono mt-5 text-[10px] tracking-[.18em] text-[#d77ca6]">{String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}</span>
           </div>
-          <div className="relative min-h-[160px] overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br from-[#642144] via-[#321227] to-[#13010D] md:rounded-[32px]">
+          <div className="relative min-h-[220px] overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br from-[#642144] via-[#321227] to-[#13010D] md:min-h-[160px] md:rounded-[32px]">
             {item.video ? <video src={item.video} muted autoPlay={!reduced} loop={!reduced} controls={Boolean(reduced)} playsInline className="absolute inset-0 h-full w-full object-cover"/> : item.image ? <img src={item.image} alt={item.alt || item.title} className="absolute inset-0 h-full w-full object-cover"/> : <div className="grid-lines absolute inset-0 opacity-60"/>}
           </div>
         </div>
