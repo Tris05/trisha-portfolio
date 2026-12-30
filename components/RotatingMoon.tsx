@@ -1,7 +1,10 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MutableRefObject } from "react";
 
 const SECONDS_PER_TURN = 60;
+
+// nudge: radians to turn on the next frame. velocity: extra radians per second, which fades out.
+export type MoonDrive = { nudge: number; velocity: number };
 
 const VERTEX = `attribute vec2 position;varying vec2 p;void main(){p=position;gl_Position=vec4(position,0.,1.);}`;
 const FRAGMENT = `precision highp float;
@@ -27,7 +30,7 @@ void main(){
   gl_FragColor=vec4(min(color,vec3(1.))*edge,edge);
 }`;
 
-export default function RotatingMoon({ className = "" }: { className?: string }) {
+export default function RotatingMoon({ className = "", drive }: { className?: string; drive?: MutableRefObject<MoonDrive> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -66,7 +69,16 @@ export default function RotatingMoon({ className = "" }: { className?: string })
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const tick = (time: number) => {
-      if (last) angle = (angle + ((time - last) / 1000) * (2 * Math.PI / SECONDS_PER_TURN)) % (2 * Math.PI);
+      if (last) {
+        const seconds = Math.min((time - last) / 1000, 0.1);
+        angle += seconds * (2 * Math.PI / SECONDS_PER_TURN);
+        if (drive) {
+          angle += drive.current.nudge + drive.current.velocity * seconds;
+          drive.current.nudge = 0;
+          drive.current.velocity *= Math.exp(-2 * seconds);
+        }
+        angle %= 2 * Math.PI;
+      }
       last = time;
       draw();
       frame = requestAnimationFrame(tick);
@@ -101,7 +113,7 @@ export default function RotatingMoon({ className = "" }: { className?: string })
       observer.disconnect();
       window.removeEventListener("resize", draw);
     };
-  }, []);
+  }, [drive]);
 
   return <canvas ref={ref} aria-hidden="true" className={className} />;
 }

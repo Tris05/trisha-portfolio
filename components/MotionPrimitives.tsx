@@ -1,10 +1,28 @@
 "use client";
 import { PropsWithChildren, useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform, animate, useMotionValue } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, animate, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 
 export function FadeIn({children,delay=0,duration=.7,x=0,y=30,className=""}:{children:React.ReactNode;delay?:number;duration?:number;x?:number;y?:number;className?:string}){
   const reduced=useReducedMotion();
-  return <motion.div className={className} initial={reduced?false:{opacity:0,x,y}} whileInView={{opacity:1,x:0,y:0}} transition={{duration:reduced?0:duration,delay:reduced?0:delay,ease:[.25,.1,.25,1]}} viewport={{once:true,margin:"50px",amount:0}}>{children}</motion.div>;
+  return <motion.div className={className} initial={{opacity:0,x,y}} whileInView={{opacity:1,x:0,y:0}} transition={{duration:reduced?0:duration,delay:reduced?0:delay,ease:[.25,.1,.25,1]}} viewport={{once:true,margin:"50px",amount:0}}>{children}</motion.div>;
+}
+
+// Uncovers a heading from below, as if it rises out of the page.
+export function WipeIn({children}:PropsWithChildren){
+  const reduced=useReducedMotion();
+  return <motion.div initial="hidden" whileInView="show" viewport={{once:true,amount:.3}}><motion.div variants={{hidden:{clipPath:"inset(-10% -5% 100% -5%)",y:"55%"},show:{clipPath:"inset(-10% -5% -10% -5%)",y:"0%"}}} transition={{duration:reduced?0:.9,ease:[.22,.68,0,1]}}>{children}</motion.div></motion.div>;
+}
+
+// Leans a card toward the mouse and moves a soft highlight across it.
+export function Tilt({children,className="",degrees=5}:PropsWithChildren<{className?:string;degrees?:number}>){
+  const reduced=useReducedMotion();const spring={stiffness:180,damping:20};
+  const x=useMotionValue(.5),y=useMotionValue(.5),glare=useMotionValue(0);
+  const rotateY=useSpring(useTransform(x,[0,1],[-degrees,degrees]),spring),rotateX=useSpring(useTransform(y,[0,1],[degrees,-degrees]),spring),opacity=useSpring(glare,spring);
+  const left=useTransform(x,value=>value*100),top=useTransform(y,value=>value*100);
+  const background=useMotionTemplate`radial-gradient(circle at ${left}% ${top}%, rgba(255,228,240,.28), transparent 55%)`;
+  const move=(event:React.PointerEvent<HTMLDivElement>)=>{if(reduced||event.pointerType!=="mouse")return;const box=event.currentTarget.getBoundingClientRect();x.set((event.clientX-box.left)/box.width);y.set((event.clientY-box.top)/box.height);glare.set(1)};
+  const rest=()=>{x.set(.5);y.set(.5);glare.set(0)};
+  return <div onPointerMove={move} onPointerLeave={rest} style={{perspective:1100}}><motion.div className={`relative ${className}`} style={{rotateX,rotateY}}>{children}<motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10" style={{background,opacity}}/></motion.div></div>;
 }
 
 type GalleryImage={id:string;title:string;image:string;alt?:string};

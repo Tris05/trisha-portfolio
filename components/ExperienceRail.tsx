@@ -62,19 +62,19 @@ export default function ExperienceRail({ entries }: { entries: Experience[] }) {
       </div>
     </div>
     <div ref={rail} tabIndex={0} aria-label="Scroll through experiences" className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-color:#8a4c74_transparent] [scrollbar-width:thin] focus-visible:outline focus-visible:outline-[#ffb0e0] md:gap-8">
-      {entries.map((item, index) => <article key={item.id} className="relative flex h-auto min-h-[min(76svh,720px)] w-[min(86vw,1100px)] shrink-0 snap-center flex-col rounded-[32px] border-2 border-[#F6DCEB]/65 bg-[#13010D] p-5 shadow-[0_24px_70px_#0008] sm:rounded-[44px] sm:p-7 md:h-[min(76svh,720px)] md:overflow-hidden md:rounded-[56px] md:p-9">
+      {entries.map((item, index) => <article key={item.id} className={`relative flex h-auto min-h-[min(76svh,720px)] transition-[transform,opacity] duration-500 ease-out ${index === active ? "" : "scale-[.94] opacity-45"} w-[min(86vw,1100px)] shrink-0 snap-center flex-col rounded-[32px] border-2 border-[#F6DCEB]/65 bg-[#13010D] p-5 shadow-[0_24px_70px_#0008] sm:rounded-[44px] sm:p-7 md:rounded-[56px] md:p-9 lg:h-[min(76svh,720px)] lg:overflow-hidden`}>
         <header className="flex items-start gap-4 border-b border-white/15 pb-4 sm:items-center sm:pb-6">
           <span className="hero-heading text-5xl font-black leading-none sm:text-7xl">{String(index + 1).padStart(2, "0")}</span>
           <h3 className="min-w-0 flex-1 text-2xl font-medium leading-tight sm:text-4xl md:text-5xl">{item.title}</h3>
           <span className="mono hidden text-[10px] tracking-[.2em] text-white/40 sm:block">EXPERIENCE</span>
         </header>
-        <div className="mt-5 grid min-h-0 flex-1 gap-4 md:grid-cols-[.85fr_1.15fr] md:gap-6">
+        <div className="mt-5 grid min-h-0 flex-1 gap-4 lg:grid-cols-[.85fr_1.15fr] lg:gap-6">
           <div className="flex min-h-0 flex-col justify-between">
-            <p className="whitespace-pre-wrap text-base font-normal leading-relaxed text-white/80 sm:text-lg md:text-xl">{item.body}</p>
+            <p tabIndex={0} className="whitespace-pre-wrap text-base font-normal leading-relaxed text-white/80 outline-none [scrollbar-color:#8a4c74_transparent] [scrollbar-width:thin] focus-visible:ring-1 focus-visible:ring-[#ffb0e0]/60 sm:text-lg md:text-xl lg:min-h-0 lg:overflow-y-auto lg:pr-4">{item.body}</p>
             <span className="mono mt-5 text-[10px] tracking-[.18em] text-[#d77ca6]">{String(index + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}</span>
           </div>
-          <div className="relative min-h-[220px] overflow-hidden rounded-[24px] border border-white/10 bg-gradient-to-br from-[#642144] via-[#321227] to-[#13010D] md:min-h-[160px] md:rounded-[32px]">
-            {item.video ? <video src={item.video} muted autoPlay={!reduced} loop={!reduced} controls={Boolean(reduced)} playsInline className="absolute inset-0 h-full w-full object-cover"/> : item.image ? <img src={item.image} alt={item.alt || item.title} className="absolute inset-0 h-full w-full object-cover"/> : <div className="grid-lines absolute inset-0 opacity-60"/>}
+          <div className="grid min-h-0 place-items-center self-start lg:self-stretch lg:[container-type:size]">
+            {item.video ? <video src={item.video} muted autoPlay={!reduced} loop={!reduced} controls={Boolean(reduced)} playsInline className="block h-auto w-full rounded-[24px] border border-white/10 object-contain aspect-[auto_4/3] md:rounded-[32px] lg:max-h-[100cqh] lg:w-[min(100cqw,133.4cqh)]"/> : item.image ? <img src={item.image} alt={item.alt || item.title} className="block h-auto w-full rounded-[24px] border border-white/10 object-contain aspect-[auto_4/3] md:rounded-[32px] lg:max-h-[100cqh] lg:w-[min(100cqw,133.4cqh)]"/> : <div className="grid-lines aspect-[4/3] w-full rounded-[24px] border border-white/10 bg-gradient-to-br from-[#642144] via-[#321227] to-[#13010D] opacity-60 md:rounded-[32px] lg:h-full"/>}
           </div>
         </div>
       </article>)}
